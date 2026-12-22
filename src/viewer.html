@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS860x Adaption Viewer v1.7 · @Daniel_F.</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--line:#d9dde5;--acc:#2a5bd7;--warm:230,110,40;--cold:50,120,220;--ok:#1a7f4b;--bad:#b42318;--warn:#a15c00}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--tx:#e6e9ef;--mut:#98a2b3;--line:#323847;--acc:#7da2ff;--ok:#4cc38a;--bad:#ff8a80;--warn:#f0b34a}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.small{font-size:12px;color:var(--mut)}
+.file{display:flex;flex-direction:column;gap:2px}
+.lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.lang button{background:transparent;border:0;padding:4px 10px;cursor:pointer;color:var(--mut);font:inherit}
+.lang button.on{background:var(--acc);color:#fff}
+select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 20px 0;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{background:transparent;border:1px solid transparent;border-bottom:0;padding:7px 12px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--mut);font:inherit}
+nav button.on{background:var(--bg);border-color:var(--line);color:var(--tx);font-weight:600}
+main{padding:18px 20px 60px;max-width:1150px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 6px}.card h3{font-size:14px;margin:12px 0 4px}
+.card ul{margin:4px 0 4px 18px;padding:0}
+.sum{border-left:4px solid var(--ok);padding:8px 12px;margin-bottom:14px;background:var(--card);border-radius:0 8px 8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum.bad{border-left-color:var(--bad)}.sum.warn{border-left-color:var(--warn)}.sum.nil{border-left-color:var(--mut)}
+.note{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+table.g{border-collapse:collapse;margin:8px 0}
+table.g th,table.g td{border:1px solid var(--line);padding:5px 9px;text-align:center;min-width:70px}
+table.g th{background:var(--bg);font-weight:600;font-size:12px}
+table.g th.r{text-align:left;white-space:nowrap}
+table.g td{font-variant-numeric:tabular-nums;position:relative}
+td.lim{outline:2px solid var(--bad);outline-offset:-2px;font-weight:700}
+td.off{opacity:.35}
+td.chg{box-shadow:inset 0 0 0 2px var(--acc)}
+td .was{display:block;font-size:10px;color:var(--mut)}
+td .hx{display:block;font-size:10px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);cursor:pointer}
+.kpi:hover{border-color:var(--acc)}
+.kpi b{display:block;margin-bottom:2px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line);margin-right:4px}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin:4px 0}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px}
+.tag{font-size:11px;color:var(--mut)}
+#drop{display:none;position:fixed;inset:0;background:rgba(42,91,215,.15);border:4px dashed var(--acc);z-index:20;align-items:center;justify-content:center;font-size:22px}
+input[type=range]{width:260px}
+
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='220'><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' transform='rotate(-24 180 110)' font-family='Segoe UI,Arial,sans-serif' font-size='26' font-weight='700' fill='%23808080' letter-spacing='1'>@Daniel_F.</text></svg>");background-size:360px 220px}
+header,nav,main,footer.sig{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand .mono{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#6a3fd0);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand .nm{display:flex;flex-direction:column;line-height:1.1}.brand .nm b{font-size:13px;letter-spacing:.3px}.brand .nm span{font-size:10px;color:var(--mut)}
+footer.sig{padding:14px 20px 28px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer.sig b{color:var(--tx)}
+@media print{body::before{opacity:.12;-webkit-print-color-adjust:exact;print-color-adjust:exact}.brand .mono{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="drop"></div>
+<header>
+  <div class="top">
+    <div>
+      <h1><span id="ttl"></span> <span class="small" id="sub"></span></h1>
+    </div>
+    <div class="brand" title="GS860x Adaption Tool"><div class="mono">DF</div><div class="nm"><b>@Daniel_F.</b><span>GS860x Adaption Tool</span></div></div>
+    <div class="bar">
+      <label class="small"><span id="lblprof"></span> <select id="prof"></select></label>
+      <label class="small"><input type="checkbox" id="hexc"> <span id="lblhex"></span></label>
+      <div class="lang" id="lang"><button data-l="de">DE</button><button data-l="en">EN</button></div>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="file">
+      <div><button class="btn" id="b1"></button> <span id="f1" class="small"></span></div>
+      <div class="small" id="h1"></div>
+    </div>
+    <div class="file">
+      <div><button class="btn sec" id="b2"></button> <button class="btn sec" id="b2x" style="display:none"></button> <span id="f2" class="small"></span></div>
+      <div class="small" id="h2"></div>
+    </div>
+    <div class="file" id="sl" style="display:none">
+      <div><input type="range" id="slider" min="0" max="0" value="0"> <span id="sltxt" class="small"></span></div>
+      <div class="small" id="h3"></div>
+    </div>
+    <button class="btn sec" id="csv" style="display:none"></button>
+  </div>
+  <input type="file" id="in1" accept=".xdl,.json" style="display:none"><input type="file" id="in2" accept=".xdl,.json" style="display:none">
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script id="preload" type="application/json"></script>
+<script>
+"use strict";
+/* ================= language ================= */
+let LANG='de';
+const FL=(typeof window!=='undefined'&&(window.FORCE_LANG==='de'||window.FORCE_LANG==='en'))?window.FORCE_LANG:null;
+try{const s=localStorage.getItem('adaptViewerLang'); if(s==='de'||s==='en')LANG=s; else LANG=(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';}catch(e){LANG=(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';}
+if(FL)LANG=FL;
+const L=(d,e)=>LANG==='de'?d:e;
+
+/* ================= memory layout (BMW 20C0 = 22C0, RAM FFFF9A02..9BF5) ================= */
+const BASE=0x9A00, SIZE=0x300;
+const BLK=[['RA82',0x9A02,12],['RA81a',0x9A3A,22],['RA81b',0x9A50,22],['RA85a',0x9AA8,30],['RA85b',0x9AC6,30],
+ ['RA84',0x9B0A,32],['RA80a',0x9B68,28],['RA80b',0x9B84,27],['RA87a',0x9BA6,20],['RA87b',0x9BBA,20],['RA87c',0x9BCE,20],['RA87d',0x9BE2,20]];
+const BMAP={};BLK.forEach(b=>BMAP[b[0]]=b);
+/* profiles: only the displayed RAM address changes, data are assigned by block name */
+const PROFILES={bmw:{off:0,exp:false,id:'gs8604'},audi:{off:0xFE,exp:true,id:'gs8604'},gs8600:{off:0,exp:true,id:'gs8600'},gs8602:{off:0,exp:true,id:'gs8602'}};
+let PROF='bmw';
+const LAYOUTS={
+ gs8604:{sd:0x9B68,fl:0x9A3A,fln:22,fu:0x9B0A,glu:0x9AA8,gwk:0x9A02,g1:0x9A06,g2:0x9A08,sra:0x9BA6,srz:0x9BCE,has82:true,has86:true,has87:true},
+ gs8600:{sd:0x9B96,fl:0x9A68,fln:22,fu:0x9B34,glu:0x9AD2,gwk:0x9CA8,g1:0x9CAA,g2:0x9CAC,sra:0,srz:0,a55:0x9BD0,has82:true,has86:true,has87:true},
+ gs8602:{sd:0x9B96,fl:0x9A80,fln:10,fu:0x9B34,glu:0x9AD2,gwk:0x9CA8,g1:0x9CAA,g2:0x9CAC,sra:0,srz:0,a55:0x9BD0,has82:true,has86:true,has87:true}};
+let LY=LAYOUTS.gs8604;
+function setProf(p){PROF=p;LY=LAYOUTS[PROFILES[p].id];}
+const ADR=a=>'FFFF'+(a+PROFILES[PROF].off).toString(16).toUpperCase().padStart(4,'0');
+
+/* ================= read XDL ================= */
+function parseXdl(buf){
+  const dv=new DataView(buf);
+  if(buf.byteLength<0x2C) throw new Error(L('Datei zu kurz – keine XDL-Datei?','File too short – not an XDL file?'));
+  const u32=o=>dv.getUint32(o,true);
+  const nd=u32(0x28);
+  if(nd<1||nd>200) throw new Error(L('Kopf nicht lesbar – keine TunerPro-XDL?','Header not readable – not a TunerPro XDL?'));
+  const defs=[];
+  for(let i=0;i<nd;i++){
+    const off=0x2C+51*i; let name='';
+    for(let k=0;k<16;k++){const c=dv.getUint8(off+4+k); if(!c)break; name+=String.fromCharCode(c);}
+    defs.push([name,u32(off+0x16)>>>16]);
+  }
+  let pos=0x2C+51*nd;
+  const mem=new Uint8Array(SIZE), known=new Uint8Array(SIZE);
+  const snaps=[]; let seen=new Set(), tLast=0, warn=0;
+  const push=()=>snaps.push({t:tLast,mem:mem.slice(),known:known.slice()});
+  while(pos+12<=buf.byteLength){
+    const B=u32(pos+4), C=u32(pos+8)&0xFF;
+    if(C>=nd){warn=1;break;}
+    const [name,len]=defs[C];
+    if(pos+12+len>buf.byteLength){warn=2;break;}
+    const b=BMAP[name];
+    if(b){
+      if(seen.has(name)){push(); seen=new Set();}
+      for(let i=0;i<Math.min(len,b[2]);i++){const a=b[1]-BASE+i; mem[a]=dv.getUint8(pos+12+i); known[a]=1;}
+      seen.add(name); tLast=B;
+    }
+    pos+=12+len;
+  }
+  if(seen.size) push();
+  if(!snaps.length) throw new Error(L('Keine Adaptionsblöcke (RA80a … RA87d) in der Datei gefunden. Wurde der Adaptions-Logger verwendet?','No adaption blocks (RA80a … RA87d) found in the file. Was the adaption logger used?'));
+  return {snaps,warn,t0:snaps[0].t};
+}
+function parseJson(txt){
+  let j; try{j=JSON.parse(txt);}catch(e){throw new Error(L('Datei ist weder XDL noch gültiges JSON.','File is neither XDL nor valid JSON.'));}
+  if(!j||j.format!=='5hp19-adaptions'||!j.blocks) throw new Error(L('Kein Auslese-Ergebnis des Adaption-Readers.','Not an output file of the adaption reader.'));
+  const mem=new Uint8Array(SIZE), known=new Uint8Array(SIZE); let n=0; const chunks=[];
+  for(const [name,b] of Object.entries(j.blocks)){
+    if(typeof b.hex!=='string'||typeof b.addr!=='string') continue;
+    const a0=parseInt(b.addr,16)&0xFFFF, len=b.hex.length>>1;
+    for(let i=0;i<len;i++){const a=a0-BASE+i; if(a<0||a>=SIZE) continue; mem[a]=parseInt(b.hex.substr(2*i,2),16); known[a]=1;} n++; chunks.push([name,a0,len]);
+  }
+  if(!n) throw new Error(L('Keine Adaptionsblöcke in der Datei.','No adaption blocks in the file.'));
+  return {snaps:[{t:0,mem,known}],warn:0,t0:0,time:j.time||'',profile:j.profile||'gs8604',chunks};
+}
+function rd(snap,addr,size){
+  if(!snap) return null;
+  const o=addr-BASE;
+  for(let i=0;i<size;i++) if(!snap.known[o+i]) return null;
+  if(size===1){const v=snap.mem[o];return v>127?v-256:v;}
+  const v=(snap.mem[o]<<8)|snap.mem[o+1]; return v>32767?v-65536:v;
+}
+function rdU16(snap,addr){const o=addr-BASE; if(!snap||!snap.known[o]||!snap.known[o+1]) return null; return (snap.mem[o]<<8)|snap.mem[o+1];}
+function fmt(v,dec,sign){ if(v===null) return '–'; let s=v.toFixed(dec); if(LANG==='de') s=s.replace('.',','); if(sign&&v>0) s='+'+s; return s; }
+const hex=(v,sz)=>v===null?'':(v&(sz===1?0xFF:0xFFFF)).toString(16).toUpperCase().padStart(sz*2,'0');
+
+/* ================= texts / labels (language dependent) ================= */
+let X={};
+function build(){
+  const de=LANG==='de';
+  X.SH=['1→2','2→3','3→4','4→5','2→1','3→2','4→3','5→4','3→1','4→2','5→3'];
+  X.SHL=X.SH.map((s,i)=>s+' ('+(i<4?L('Hochschaltung','upshift'):L('Rückschaltung','downshift'))+')');
+  X.NT5=['NT_KL_1 · <1600','NT_KL_2 · 1600–2800','NT_KL_3 · 2800–3700','NT_KL_4 · 3700–5000','NT_KL_5 · ≥5000'];
+  X.FK=['4→3','3→2','4→2',
+    '5→4 '+L('Ruhezeit a (<1200)','rest time a (<1200)'),'5→4 '+L('Ruhezeit b (<5600)','rest time b (<5600)'),'5→4 '+L('Ruhezeit c (<13107)','rest time c (<13107)'),'5→4 '+L('Ruhezeit d (darüber)','rest time d (above)'),
+    '5→3 '+L('Ruhezeit a (<1200)','rest time a (<1200)'),'5→3 '+L('Ruhezeit b (<5600)','rest time b (<5600)'),'5→3 '+L('Ruhezeit c (<13107)','rest time c (<13107)'),'5→3 '+L('Ruhezeit d (darüber)','rest time d (above)')];
+  X.FN=[L('n_T Zielgang <4000','target-gear n_T <4000'),L('n_T Zielgang ≥4000','target-gear n_T ≥4000')];
+  X.FUE=['1→2','2→3','3→4','4→5'];
+  X.FNT=['NT_KL_1 · <1400','NT_KL_2 · ≥1400',L('NT_KL_3 (tritt nicht auf)','NT_KL_3 (never used)'),L('NT_KL_4 (tritt nicht auf)','NT_KL_4 (never used)')];
+  X.GS=['2→3','3→4'];
+  X.MT=['MT_KL_1 · <20 Nm','MT_KL_2 · 20–60','MT_KL_3 · 60–100','MT_KL_4 · 100–132','MT_KL_5 · 132–164','MT_KL_6 · 164–196','MT_KL_7 · 196–228','MT_KL_8 · 228–300','MT_KL_9 · 300–400','MT_KL_10 · >400 Nm'];
+  X.CG=[L('CG_KL_1 · Öl <65 °C','CG_KL_1 · oil <65 °C'),L('CG_KL_2 · Öl 65–95 °C','CG_KL_2 · oil 65–95 °C'),L('CG_KL_3 · Öl ≥95 °C','CG_KL_3 · oil ≥95 °C')];
+  X.SR=['2→1','3→2','4→3','5→4'];
+  X.TABS=[['ov',L('Übersicht','Overview')],['a80','Byte 80 · '+L('Schaltdruck','Shift pressure')],['a81','Byte 81 · Flare'],['a82','Byte 82 · '+L('Wandlerkupplung','Converter clutch')],['a84','Byte 84 · '+L('Fülldruck','Fill pressure')],['a85','Byte 85 · '+L('GLÜ (Überschneidung)','GLÜ (overlap)')],['a86','Byte 86 · '+L('Gangeinlegen','Gear engagement')],['a87','Byte 87 · '+L('Schubrück','Coast downshift')],['raw',L('Rohdaten','Raw data')],['help',L('Hilfe','Help')]];
+  X.AD={
+   a80:{name:L('Schaltdruck-Adaption (INPA Byte 80)','Shift pressure adaption (INPA byte 80)'),short:L('Korrigiert den Druck jeder einzelnen Schaltung.','Corrects the pressure of every individual shift.'),unit:'bar',scale:0.05,dec:2,lo:-40,hi:40,size:1,
+    limTxt:L('±40 Zähler = ±2,0 bar','±40 counts = ±2.0 bar'),
+    info:[
+     L('<b>Was ist das?</b> Bei jeder Schaltung vergleicht das Getriebesteuergerät, wie schnell die Turbinendrehzahl zum neuen Gang wandert, mit einer Sollzeit. Eine Reglerfunktion korrigiert dafür den Druck während der Schaltung. Die Adaption merkt sich den Durchschnitt dieser Korrektur, damit die nächste Schaltung gleich mit dem richtigen Druck beginnt.',
+       '<b>What is it?</b> On every shift the transmission controller compares how fast the turbine speed moves to the new gear with a target time. A regulator corrects the pressure during the shift. The adaption stores the average of that correction so the next shift starts with the right pressure straight away.'),
+     L('<b>Wie lesen?</b> Jede Zelle ist ein Druckaufschlag in bar auf den Hauptdruck dieser Schaltung. <b>Positiv (orange)</b> = das Steuergerät musste mehr Druck geben, als im Kennfeld steht (Kennfeld dort zu weich). <b>Negativ (blau)</b> = es musste Druck wegnehmen (Kennfeld zu hart).',
+       '<b>How to read it:</b> Each cell is a pressure offset in bar added to the main pressure of that shift. <b>Positive (orange)</b> = the controller had to add pressure compared to the map (map too soft there). <b>Negative (blue)</b> = it had to take pressure away (map too hard).'),
+     L('<b>Zeilen</b> = Schaltung, <b>Spalten</b> = Turbinendrehzahl zu Beginn der Schaltung (NT_KL wie in INPA). Schritt = 0,1 bar je Lernvorgang, Grenze ±2,0 bar (roter Rahmen = am Limit).',
+       '<b>Rows</b> = shift, <b>columns</b> = turbine speed at the start of the shift (NT_KL as in INPA). One learning step = 0.1 bar, limit ±2.0 bar (red frame = at the limit).'),
+     L('<b>Wann lernt es?</b> Nur bei normalen Schaltungen mit ruhigem Pedal, ohne Diagnosesperre und wenn der Online-Schaltzeitregler aktiv ist. Öltemperatur und absoluter Pedalwinkel sind keine Bedingung.',
+       '<b>When does it learn?</b> Only on normal shifts with a steady pedal, no diagnostic lock, and while the online shift-time regulator is active. Oil temperature and absolute pedal angle are not conditions.'),
+     L('<b>Was tun damit?</b> Werte, die über Tage stabil über etwa ±0,3 bar liegen, sind ein guter Hinweis, das Grundkennfeld an dieser Stelle zu ändern.',
+       '<b>What to do with it?</b> Values that stay above about ±0.3 bar for days are a good hint that the base map should be changed at that point.')]},
+   a81:{name:L('Flare-Adaption (INPA Byte 81)','Flare adaption (INPA byte 81)'),short:L('Merkt sich Hochdrehen bei Rückschaltungen.','Remembers engine flare on downshifts.'),unit:'1/min',scale:1,dec:0,lo:0,hi:700,size:2,
+    limTxt:L('0 … 700 1/min','0 … 700 rpm'),
+    info:[
+     L('<b>Was ist das?</b> „Flare“ ist das kurzzeitige Hochdrehen von Turbine/Motor, wenn bei einer Schaltung die alte Kupplung zu früh loslässt, bevor die neue greift. Die Adaption gilt <b>nur für Rückschaltungen</b> (4→3, 3→2, 4→2, 5→4, 5→3).',
+       '<b>What is it?</b> "Flare" is a brief rpm rise of turbine/engine when the old clutch lets go before the new one grips. This adaption applies to <b>downshifts only</b> (4→3, 3→2, 4→2, 5→4, 5→3).'),
+     L('<b>Wie lesen?</b> Wert in 1/min: gelernter Drehzahlzuschlag für den Flare-Schutz (Druckanhebung bei Hochdrehen) [V]. Kann nicht negativ werden. 0 = nichts gelernt, maximal 700.',
+       '<b>How to read it:</b> Value in rpm: learned rpm allowance for the flare protection (pressure increase when revving up) [V]. Cannot be negative. 0 = nothing learned, maximum 700.'),
+     L('<b>Zeilen</b> = Rückschaltungsklasse (bei 5→4 und 5→3 zusätzlich nach Ruhezeit der zuschaltenden Kupplung a–d), <b>Spalten</b> = Turbinendrehzahl im Zielgang. Die Reihenfolge der Klassen im Speicher ist abgeleitet [V].',
+       '<b>Rows</b> = downshift class (5→4 and 5→3 additionally by rest time of the engaging clutch a–d), <b>columns</b> = turbine speed in the target gear. The order of the classes in memory is derived from code [V].'),
+     L('<b>Hinweis:</b> Hochdrehen bei Hochschaltungen wird nicht hier, sondern über die GLÜ-Adaption (Byte 85) gelernt.',
+       '<b>Note:</b> Flare on upshifts is not learned here but by the GLÜ adaption (byte 85).')]},
+   a84:{name:L('Fülldruck-Adaption (INPA Byte 84)','Fill pressure adaption (INPA byte 84)'),short:L('Trimmt das Befüllen der Kupplung bei Hochschaltungen.','Trims the clutch fill pressure on upshifts.'),unit:'bar',scale:0.05,dec:2,lo:-6,hi:10,size:2,
+    limTxt:L('+10 / −6 Zähler = +0,5 / −0,3 bar','+10 / −6 counts = +0.5 / −0.3 bar'),
+    info:[
+     L('<b>Was ist das?</b> Bevor eine Kupplung Drehmoment übertragen kann, muss sie gefüllt werden („Schnellfüllen“, danach die Fülldruckphase). Diese Adaption korrigiert den Druck der Fülldruckphase, wenn die Kupplung zu schwach oder zu stark gefüllt wurde. Nur <b>Hochschaltungen</b>.',
+       '<b>What is it?</b> Before a clutch can transmit torque it must be filled ("quick fill", then the fill pressure phase). This adaption corrects the pressure of the fill pressure phase when the clutch was filled too weakly or too strongly. <b>Upshifts only</b>.'),
+     L('<b>Wie lesen?</b> Zeilen = Hochschaltung, Spalten = Turbinendrehzahl (praktisch nur die zwei linken Spalten: unter/über 1400 1/min). <b>Positiv</b> = mehr Fülldruck nötig, <b>negativ</b> = weniger [V]. Grenzen +0,5 und −0,3 bar.',
+       '<b>How to read it:</b> Rows = upshift, columns = turbine speed (in practice only the two left columns: below/above 1400 rpm). <b>Positive</b> = more fill pressure was needed, <b>negative</b> = less [V]. Limits +0.5 and −0.3 bar.'),
+     L('<b>Was tun damit?</b> Läuft eine Zelle an die Grenze, ist der Fülldruck in diesem Bereich im Grundkennfeld falsch eingestellt.',
+       '<b>What to do with it?</b> If a cell runs into its limit, the fill pressure in the base map is set wrongly in that range.')]},
+   a85:{name:L('GLÜ-Adaption – Gleitüberschneidung (INPA Byte 85)','GLÜ adaption – sliding overlap (INPA byte 85)'),short:L('Trimmt den Druck, mit dem sich alte und neue Kupplung überschneiden.','Trims the pressure while the old and new clutch overlap.'),unit:'bar',scale:0.05,dec:2,lo:-30,hi:20,size:1,
+    limTxt:L('+20 / −30 Zähler = +1,0 / −1,5 bar','+20 / −30 counts = +1.0 / −1.5 bar'),
+    info:[
+     L('<b>Was ist das?</b> Bei einer Hochschaltung unter Last überschneiden sich die alte und die neue Kupplung („Überschneidungs-/Gleitphase“). Die Adaption misst, wie weit die Turbinendrehzahl dabei von der alten Übersetzung abweicht (Hochdrehen oder zu früher Einbruch), und korrigiert den Druck dieser Phase. Nur <b>2→3 und 3→4</b>.',
+       '<b>What is it?</b> On an upshift under load the old and the new clutch overlap ("overlap / sliding phase"). The adaption measures how far the turbine speed deviates from the old ratio during that phase (flare or early drop) and corrects the pressure of that phase. <b>2→3 and 3→4 only</b>.'),
+     L('<b>Wie lesen?</b> Zeilen = Turbinenmoment (MT_KL), Spalten = Öltemperatur (CG_KL), genau wie in INPA. Der Wert ist ein Druckzuschlag für die Überschneidungsphase; die Vorzeichenbedeutung (positiv = mehr Druck) ist aus dem Code abgeleitet [V].',
+       '<b>How to read it:</b> Rows = turbine torque (MT_KL), columns = oil temperature (CG_KL), exactly as in INPA. The value is a pressure offset for the overlap phase; the sign meaning (positive = more pressure) is derived from code [V].'),
+     L('<b>Lernverhalten:</b> Hoch geht schnell (+0,2 bar je Vorgang bis +1,0 bar), runter langsam (−0,05/−0,1 bar je Vorgang bis −1,5 bar). Stark negative Werte über viele Zellen heißen, dass das Steuergerät dort durchweg Druck wegnimmt.',
+       '<b>Learning behaviour:</b> Up is fast (+0.2 bar per event up to +1.0 bar), down is slow (−0.05/−0.1 bar per event down to −1.5 bar). Strongly negative values over many cells mean the controller consistently takes pressure away there.'),
+     L('<b>Was tun damit?</b> Zellen nahe der Grenze zeigen, dass das Hauptkennfeld der Überschneidung (Zug-hoch) dort um diesen Betrag nicht passt.',
+       '<b>What to do with it?</b> Cells near the limit show that the main overlap map (power-on upshift) does not fit by about that amount.')]},
+   a87:{name:L('Schubrückschaltungs-Adaption (INPA Byte 87)','Coast downshift adaption (INPA byte 87)'),short:L('Glättet Rückschaltungen im Schubbetrieb.','Smooths downshifts while coasting.'),unit:'mbar',scale:1,dec:0,size:2,
+    info:[
+     L('<b>Was ist das?</b> Rückschaltungen im Schubbetrieb (Fuß vom Gas): 2→1, 3→2, 4→3, 5→4. Die Adaption lernt getrennt für die <b>abschaltende</b> und die <b>zuschaltende</b> Kupplung einen Druckversatz, damit die Schaltung ohne Ruck abläuft.',
+       '<b>What is it?</b> Downshifts while coasting (foot off the throttle): 2→1, 3→2, 4→3, 5→4. The adaption learns a pressure offset separately for the <b>releasing</b> and the <b>engaging</b> clutch so the shift is free of jerks.'),
+     L('<b>Wie lesen?</b> Werte in <b>mbar</b> (1000 mbar = 1 bar). Zeilen = Schaltung, Spalten = Klasse NG1…NG5 (Bedeutung der Klassen noch nicht eindeutig geklärt [?]). Grenzen: abschaltend −300 … +1000 mbar, zuschaltend −500 … +1000 mbar.',
+       '<b>How to read it:</b> Values in <b>mbar</b> (1000 mbar = 1 bar). Rows = shift, columns = class NG1…NG5 (meaning of the classes not clearly established yet [?]). Limits: releasing −300 … +1000 mbar, engaging −500 … +1000 mbar.'),
+     L('<b>Wann lernt es?</b> Nur bei Pedal ≤ 3, kleinem Schleppmoment, Abtriebsdrehzahl über 100 1/min und wenn Motor- und Turbinendrehzahl nicht mehr als 450 1/min auseinanderliegen.',
+       '<b>When does it learn?</b> Only with pedal ≤ 3, small drag torque, output speed above 100 rpm, and engine and turbine speed within 450 rpm of each other.')]}
+  };
+}
+
+/* ================= state ================= */
+const S={cur:null,ref:null,idx:0,tab:'ov',hex:false};
+function curSnap(){return S.cur?S.cur.snaps[S.idx]:null;}
+function refSnap(){return S.ref?S.ref.snaps[S.ref.snaps.length-1]:null;}
+function heat(v,lo,hi){
+  if(v===null||v===0) return '';
+  if(v>0){const t=Math.min(v/(hi||1),1);return 'background:rgba(var(--warm),'+(0.10+0.55*t).toFixed(2)+')';}
+  const t=Math.min(v/(lo||-1),1);return 'background:rgba(var(--cold),'+(0.10+0.55*t).toFixed(2)+')';
+}
+function cell(a,addr,idxTxt,rowTxt,colTxt,opt){
+  opt=opt||{};
+  const sz=opt.size||a.size, lo=opt.lo!==undefined?opt.lo:a.lo, hi=opt.hi!==undefined?opt.hi:a.hi;
+  const v=rd(curSnap(),addr,sz), r=rd(refSnap(),addr,sz);
+  const scale=opt.scale||a.scale, dec=opt.dec!==undefined?opt.dec:a.dec, unit=opt.unit||a.unit;
+  const disp=v===null?'–':fmt(v*scale,dec,true);
+  const lim=(v!==null)&&(v>=hi||v<=lo)&&v!==0&&!(opt.noLimit);
+  const chg=S.ref&&v!==r;
+  const tip=L('Adresse ','Address ')+ADR(addr)+(idxTxt?', '+idxTxt:'')+'\n'+(rowTxt||'')+(colTxt?' / '+colTxt:'')+'\n'+L('Rohwert: ','Raw value: ')+(v===null?'–':v+' (0x'+hex(v,sz)+')')+(v===null?'':'\n'+L('Wert: ','Value: ')+disp+' '+unit)+(chg?'\n'+L('vorher: ','before: ')+(r===null?'–':fmt(r*scale,dec,true)+' '+unit):'');
+  return '<td class="'+(lim?'lim ':'')+(chg?'chg ':'')+(opt.off?'off ':'')+'" style="'+(opt.noHeat?'':heat(v,lo,hi))+'" title="'+tip.replace(/"/g,'&quot;')+'">'+disp+
+    (S.hex&&v!==null?'<span class="hx">['+hex(v,sz)+']</span>':'')+
+    (chg?'<span class="was">'+L('vorher ','before ')+(r===null?'–':fmt(r*scale,dec,true))+'</span>':'')+'</td>';
+}
+function legend(a,limTxt){
+  return '<div class="leg"><i style="background:rgba(var(--cold),.6)"></i>'+L('negativ','negative')+' <i style="background:rgba(var(--warm),.6)"></i>'+L('positiv','positive')+' · '+L('Einheit ','unit ')+a.unit+' · Limit: '+(limTxt||a.limTxt)+' · <span style="outline:2px solid var(--bad);padding:0 4px">'+L('roter Rahmen','red frame')+'</span> = '+L('am Limit','at limit')+(S.ref?' · <span style="box-shadow:inset 0 0 0 2px var(--acc);padding:0 4px">'+L('blauer Rand','blue edge')+'</span> = '+L('anders als im Vergleichslog','differs from comparison log'):'')+'</div>';
+}
+function infoCard(a){return '<div class="card"><h2>'+a.name+'</h2><ul>'+a.info.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';}
+function grid(a,rowLabels,colLabels,addrFn,idxFn,opts){
+  opts=opts||{};
+  let h='<table class="g"><tr><th class="r">'+(opts.corner||'')+'</th>'+colLabels.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  rowLabels.forEach((rl,r)=>{
+    h+='<tr><th class="r">'+rl+'</th>';
+    colLabels.forEach((cl,c)=>{h+=cell(a,addrFn(r,c),idxFn?idxFn(r,c):'',rl,cl,opts.cellOpt?opts.cellOpt(r,c):{});});
+    h+='</tr>';
+  });
+  return h+'</table>';
+}
+function stats(cells){
+  let n=0,nz=0,lim=0,mn=null,mx=null;
+  cells.forEach(c=>{const v=rd(curSnap(),c.addr,c.size);if(v===null)return;n++;if(v!==0)nz++;if(v!==0&&(v>=c.hi||v<=c.lo))lim++;mn=mn===null?v:Math.min(mn,v);mx=mx===null?v:Math.max(mx,v);});
+  return {n,nz,lim,mn,mx};
+}
+function cells80(){const r=[];for(let k=0;k<11;k++)for(let n=0;n<5;n++)r.push({addr:LY.sd+k*5+n,size:1,lo:-40,hi:40});return r;}
+function cells81(){const r=[];for(let i=0;i<LY.fln;i++)r.push({addr:LY.fl+2*i,size:2,lo:-1,hi:700});return r;}
+function cells84(){const r=[];for(let k=0;k<4;k++)for(let n=0;n<2;n++)r.push({addr:LY.fu+2*(k*4+n),size:2,lo:-6,hi:10});return r;}
+function cells85(){const r=[];for(let i=0;i<60;i++)r.push({addr:LY.glu+i,size:1,lo:-30,hi:20});return r;}
+function cells87(){if(LY.a55)return [0,1,2,3].map(i=>({addr:LY.a55+2*i,size:2,lo:-32768,hi:32767}));const r=[];for(let i=0;i<20;i++){r.push({addr:LY.sra+2*i,size:2,lo:-300,hi:1000});r.push({addr:LY.srz+2*i,size:2,lo:-500,hi:1000});}return r;}
+function cells86(){return [LY.g1,LY.g2].map(a=>({addr:a,size:2,lo:-10,hi:40}));}
+function cells82(){return [{addr:LY.gwk,size:2,lo:-100000,hi:100000}];}
+
+/* plain-language summary banner */
+function summary(cells,sc,dec,unit,flags){
+  const st=stats(cells);
+  if(!st.n) return '<div class="sum nil">'+L('Keine Daten im Log für diese Adaption.','No data in the log for this adaption.')+'</div>';
+  if(!st.nz) return '<div class="sum nil"><b>'+L('Noch nichts gelernt.','Nothing learned yet.')+'</b> '+L('Alle Werte sind 0 – Adaption wurde zurückgesetzt oder hatte noch keine passende Schaltung.','All values are 0 – the adaption was reset or has not seen a suitable shift yet.')+'</div>';
+  const big=Math.max(Math.abs(st.mn),Math.abs(st.mx))*sc;
+  if(st.lim) return '<div class="sum bad"><b>'+L(st.lim+' Zelle(n) am Limit.','')+(LANG==='en'?st.lim+' cell(s) at the limit.':'')+'</b> '+L('Dort reicht die Lernbreite nicht mehr aus – das Grundkennfeld passt an dieser Stelle nicht und sollte geändert werden.','The adaption has run out of range there – the base map does not fit at that point and should be changed.')+'</div>';
+  return '<div class="sum"><b>'+L('Unauffällig.','Looks normal.')+'</b> '+st.nz+' '+L('von','of')+' '+st.n+' '+L('Zellen gelernt, größter Betrag ','cells learned, largest magnitude ')+fmt(big,dec,false)+' '+unit+'. '+L('Kein Limit erreicht.','No limit reached.')+'</div>';
+}
+
+/* ================= render ================= */
+function render(){
+  const m=document.getElementById('main'); const snap=curSnap();
+  let pre='';
+  if(LY!==LAYOUTS.gs8604&&PROF!=='audi'){const g2=LY.fln===10; pre+='<div class="note">'+(g2?L('<b>GS8.60.2 (5HP24, experimentell):</b> Adressen aus dem Steuergerätecode und von der GS8.60.0 übernommen, am Fahrzeug nicht bestätigt [?]. Skalierung, Grenzen und Klassen sind von der GS8.60.4 übernommen.','<b>GS8.60.2 (5HP24, experimental):</b> addresses taken from the controller code and from the GS8.60.0, not confirmed on a car [?]. Scaling, limits and classes are taken from the GS8.60.4.'):L('<b>GS8.60.0 (5HP18):</b> Adressen und Blockgrößen am Fahrzeug bestätigt (Vergleich mit INPA nach einer Testfahrt). Skalierung (0,05 bar) von der GS8.60.4 übernommen, die gelesenen Werte sind plausibel. Byte 86 (Wert 1 = N→D, Wert 2 = N→R, Grenzen ±1,0 bar) am Fahrzeug getestet; der Zusatzblock A55A (Byte 87) ist noch nicht gedeutet [?].','<b>GS8.60.0 (5HP18):</b> addresses and block sizes confirmed on a car (compared with INPA after a test drive). Scaling (0.05 bar) is taken from the GS8.60.4; the values read look plausible. Byte 86 (value 1 = N→D, value 2 = N→R, limits ±1.0 bar) tested on a car; the extra block A55A (byte 87) is not interpreted yet [?].'))+'</div>';}
+  if(PROF==='audi') pre+='<div class="note">'+L('<b>Audi-Profil (experimentell):</b> RAM-Adressen aus dem Code abgeleitet (alle Adaptionsblöcke +0xFE gegenüber BMW). Klassen, Skalierung und Grenzen wurden von BMW übernommen und sind für Audi noch nicht am Fahrzeug bestätigt.','<b>Audi profile (experimental):</b> RAM addresses derived from the code (all adaption blocks +0xFE compared with BMW). Classes, scaling and limits are taken from BMW and are not yet confirmed on an Audi.')+'</div>';
+  if(!snap&&S.tab!=='help'){m.innerHTML='<div class="card"><h2>'+L('Willkommen','Welcome')+'</h2><p>'+L('Oben ein Log öffnen, das mit dem <b>Adaptions-Logger</b> (ADX) in TunerPro aufgezeichnet wurde. Alle sieben Adaptionen werden dann in verständliche Werte umgerechnet und auf eigenen Reitern erklärt.','Open a log above that was recorded with the <b>adaption logger</b> (ADX) in TunerPro. All seven adaptions are then converted into readable values and explained on their own tabs.')+'</p><p class="small">'+L('Die Datei bleibt auf deinem Rechner, es wird nichts hochgeladen.','The file stays on your computer, nothing is uploaded.')+'</p></div>';return;}
+  let h='';const A=X.AD;
+  if(S.tab==='ov') h=rOverview();
+  else if(S.tab==='a80') h=infoCard(A.a80)+summary(cells80(),0.05,2,'bar')+'<div class="card">'+legend(A.a80)+grid(A.a80,X.SHL,X.NT5,(r,c)=>LY.sd+r*5+c,(r,c)=>'Index '+(r*5+c),{corner:L('Schaltung \\ Turbinendrehzahl [1/min]','Shift \\ turbine speed [rpm]')})+'<div class="small">'+L('Index = (Klasse−1)·5 + (Drehzahlklasse−1). Wert × 0,05 bar.','Index = (class−1)·5 + (speed class−1). Value × 0.05 bar.')+'</div></div>';
+  else if(S.tab==='a81') h=infoCard(A.a81)+summary(cells81(),1,0,'1/min')+'<div class="card">'+legend(A.a81)+(LY.fln===22?grid(A.a81,X.FK,X.FN,(r,c)=>LY.fl+2*(r*2+c),(r,c)=>'Index '+(r*2+c),{corner:L('Rückschaltung \\ Drehzahl','Downshift \\ speed')}):grid(A.a81,[L('Werte','Values')],['1','2','3','4','5','6','7','8','9','10'],(r,c)=>LY.fl+2*c,(r,c)=>'Index '+c,{corner:L('Flare-Adaption','Flare adaption')})+'<div class="small">'+L('Bei GS8.60.2 hat dieser Block nur 10 Worte; die Klassenzuordnung ist nicht geklärt [?].','On GS8.60.2 this block has only 10 words; the class assignment is not established [?].')+'</div>')+'<div class="small">'+L('Index = (Klasse−1)·2 + (Drehzahlklasse−1) [V]. Wert in 1/min.','Index = (class−1)·2 + (speed class−1) [V]. Value in rpm.')+'</div></div>';
+  else if(S.tab==='a82') h=rGwk();
+  else if(S.tab==='a84') h=infoCard(A.a84)+summary(cells84(),0.05,2,'bar')+'<div class="card">'+legend(A.a84)+grid(A.a84,X.FUE,X.FNT,(r,c)=>LY.fu+2*(r*4+c),(r,c)=>'Index '+(r*4+c),{corner:L('Hochschaltung \\ Turbine [1/min]','Upshift \\ turbine [rpm]'),cellOpt:(r,c)=>c>1?{off:true,noHeat:true}:{}})+'<div class="small">'+L('Index = (Klasse−1)·4 + (Drehzahlklasse−1). Wert × 0,05 bar. Die zwei rechten Spalten werden im Code nie benutzt.','Index = (class−1)·4 + (speed class−1). Value × 0.05 bar. The two right columns are never used by the code.')+'</div></div>';
+  else if(S.tab==='a85') h=infoCard(A.a85)+summary(cells85(),0.05,2,'bar')+X.GS.map((g,s)=>'<div class="card"><h2>'+L('Schaltung ','Shift ')+g+'</h2>'+(s===0?legend(A.a85):'')+grid(A.a85,X.MT,X.CG,(r,c)=>LY.glu+s*30+r*3+c,(r,c)=>'Index '+(s*30+r*3+c),{corner:L('Turbinenmoment \\ Öltemperatur','Turbine torque \\ oil temperature')})+'<div class="small">'+L('Wert × 0,05 bar.','Value × 0.05 bar.')+'</div></div>').join('');
+  else if(S.tab==='a86') h=rGang();
+  else if(S.tab==='a87'&&LY.a55) h=rA55();
+  else if(S.tab==='a87'){
+    const cols=['NG1','NG2','NG3','NG4','NG5'];
+    h=infoCard(A.a87)+summary(cells87(),1,0,'mbar')+[[L('abschaltende Kupplung','releasing clutch'),LY.sra,-300,1000],[L('zuschaltende Kupplung','engaging clutch'),LY.srz,-500,1000]].map(x=>{
+      const a=Object.assign({},A.a87,{lo:x[2],hi:x[3]});
+      return '<div class="card"><h2>'+x[0]+'</h2>'+legend(a,x[2]+' … +'+x[3]+' mbar')+grid(a,X.SR.map(s=>s+(s==='2→1'?' (m)':'')),cols,(r,c)=>x[1]+2*(r*5+c),(r,c)=>'Index '+(r*5+c),{corner:L('Schaltung \\ Klasse','Shift \\ class'),cellOpt:()=>({lo:x[2],hi:x[3]})})+'<div class="small">'+L('Wert in mbar (1000 mbar = 1 bar).','Value in mbar (1000 mbar = 1 bar).')+'</div></div>';
+    }).join('');
+  }
+  else if(S.tab==='raw') h=rRaw();
+  else h=rHelp();
+  m.innerHTML=pre+h;
+}
+function rOverview(){
+  const items=[
+   ['a80','Byte 80 '+L('Schaltdruck','Shift pressure'),L('Druckaufschlag je Schaltung und Drehzahl','Pressure offset per shift and speed'),cells80(),0.05,'bar',2],
+   ['a81','Byte 81 Flare',L('Drehzahlzuschlag Rückschaltungen','Speed allowance on downshifts'),cells81(),1,'1/min',0],
+   ['a82','Byte 82 '+L('Wandlerkupplung','Converter clutch'),L('Anlegepunkt der Wandlerkupplung','Engagement point of the converter clutch'),cells82(),1,'‰',0],
+   ['a84','Byte 84 '+L('Fülldruck','Fill pressure'),L('Fülldruck der Hochschaltungen','Fill pressure of upshifts'),cells84(),0.05,'bar',2],
+   ['a85','Byte 85 GLÜ',L('Druck der Überschneidung 2→3 / 3→4','Overlap pressure 2→3 / 3→4'),cells85(),0.05,'bar',2],
+   ['a86','Byte 86 '+L('Gangeinlegen','Gear engagement'),L('Einlegedruck N→D / N→R','Engagement pressure N→D / N→R'),cells86(),0.05,'bar',2],
+   ['a87','Byte 87 '+(LY.a55?L('Zusatzblock A55A','Extra block A55A'):L('Schubrück','Coast downshift')),LY.a55?L('Bedeutung noch offen, Rohwerte','Meaning still open, raw values'):L('Rückschaltungen im Schub','Downshifts while coasting'),cells87(),1,LY.a55?'':'mbar',0]
+  ].filter(it=>!((it[0]==='a82'&&!LY.has82)||(it[0]==='a86'&&!LY.has86)||(it[0]==='a87'&&!LY.has87)));
+  const warnTxt=S.cur.warn===1?L('Datei ab einer Stelle nicht mehr lesbar (abgeschnitten?), bis dahin ausgewertet.','File not readable from some point on (truncated?), evaluated up to there.'):S.cur.warn===2?L('Letzter Datensatz unvollständig.','Last record incomplete.'):'';
+  let totLim=0,totNz=0;items.forEach(it=>{const st=stats(it[3]);totLim+=st.lim;totNz+=st.nz;});
+  let h='<div class="card"><h2>'+L('Überblick','Overview')+'</h2><p>'+L('Messung ','Reading ')+(S.idx+1)+L(' von ',' of ')+S.cur.snaps.length+(S.cur.time?' · '+S.cur.time.replace('T',' '):' · '+fmt((curSnap().t-S.cur.t0)/1000,1)+' '+L('s nach Logstart','s after log start'))+(warnTxt?' · <span style="color:var(--bad)">'+warnTxt+'</span>':'')+'</p>'+
+    '<p class="small">'+L('Das Getriebe lernt <b>Druckabweichungen</b> und merkt sie sich im batteriegepufferten RAM. Alles 0 heißt: frisch zurückgesetzt (oder Batterie war ab) – es wurde noch nichts gelernt. Klick auf eine Karte öffnet den Reiter mit Erklärung.','The transmission learns <b>pressure deviations</b> and keeps them in battery-backed RAM. All zeros means: freshly reset (or battery was disconnected) – nothing learned yet. Click a card to open its tab with an explanation.')+'</p></div>'+
+    (totNz===0?'<div class="sum nil"><b>'+L('Alles 0.','All zero.')+'</b> '+L('Adaptionen sind zurückgesetzt oder noch ungelernt.','Adaptions are reset or not learned yet.')+'</div>':totLim?'<div class="sum bad"><b>'+totLim+' '+L('Zelle(n) am Limit.','cell(s) at the limit.')+'</b> '+L('Siehe rot markierte Karten.','See the cards marked in red.')+'</div>':'<div class="sum"><b>'+L('Unauffällig.','Looks normal.')+'</b> '+L('Kein Limit erreicht.','No limit reached.')+'</div>')+
+    '<div class="grid">';
+  items.forEach(it=>{
+    const st=stats(it[3]); const sc=it[4];
+    h+='<div class="kpi" onclick="goTab(\''+it[0]+'\')"><b>'+it[1]+'</b><span class="small">'+it[2]+'</span><div style="margin-top:6px">'+
+      '<span class="pill">'+st.nz+' '+L('von','of')+' '+st.n+' '+L('Zellen gelernt','cells learned')+'</span>'+(st.lim?'<span class="pill bad">'+st.lim+' '+L('am Limit','at limit')+'</span>':'<span class="pill ok">'+L('kein Limit erreicht','no limit reached')+'</span>')+'</div>'+
+      (st.n?'<div class="small" style="margin-top:4px">'+L('Bereich: ','Range: ')+fmt(st.mn*sc,it[6],true)+' … '+fmt(st.mx*sc,it[6],true)+' '+it[5]+'</div>':'<div class="small">'+L('keine Daten im Log','no data in log')+'</div>')+'</div>';
+  });
+  return h+'</div>'+(LY===LAYOUTS.gs8604?'':markers());
+}
+function markers(){
+  let m;
+  if(LY===LAYOUTS.gs8604) m=[[0x9A04,0x1234,L('Block-Kennung 9A04','Block ID 9A04')],[0x9A0A,0xDEAD,L('Gangeinlege-Marker 9A0A (DEAD)','Gear-engagement marker 9A0A (DEAD)')],[0x9A0C,0x1235,L('Block-Kennung 9A0C','Block ID 9A0C')]];
+  else m=[[LY.fl===0x9A6C?0x9A66:0x9A36,0xA11A,L('Flare-Block A11A','Flare block A11A')],[0x9A94,0xACDC,L('GLÜ-Block ACDC','GLÜ block ACDC')],[0x9B12,0xA33A,L('Fülldruck-Block A33A','Fill pressure block A33A')],[0x9B58,0xA44A,L('Schaltdruck-Block A44A','Shift pressure block A44A')],[0x9BCE,0xA55A,L('Zusatzblock A55A (noch unbekannt)','Extra block A55A (not yet identified)')],[0x9CA6,0x1234,L('Kennung 9CA6','Signature 9CA6')]];
+  return '<div class="card"><h2>'+L('Speicher-Kennungen','Memory signatures')+'</h2><div class="small">'+L('Wenn diese Kennungen stimmen, ist der Adaptionsspeicher gültig. Fehlen sie, initialisiert das Steuergerät die Werte mit 0.','If these signatures are correct the adaption memory is valid. If they are missing the controller initialises all values to 0.')+'</div><ul>'+
+   m.map(x=>{const v=rdU16(curSnap(),x[0]);const ok=v===x[1];return '<li>'+x[2]+' ('+ADR(x[0])+'): <code>'+(v===null?'–':'0x'+v.toString(16).toUpperCase().padStart(4,'0'))+'</code> '+(v===null?'':ok?'<span class="pill ok">ok</span>':'<span class="pill bad">'+L('weicht ab (Soll 0x','differs (expected 0x')+x[1].toString(16).toUpperCase()+')</span>')+'</li>';}).join('')+'</ul></div>';
+}
+function rA55(){
+  const s=curSnap(); const v=i=>rd(s,LY.a55+2*i,2);
+  let rows='';
+  for(let i=0;i<4;i++){const x=v(i),c=v(i+4);rows+='<tr><th class="r">'+L('Wert ','Value ')+(i+1)+'</th><td>'+(x===null?'–':x)+'</td><td>'+(x===null?'':'0x'+hex(x,2))+'</td><td>'+(c===null?'–':c)+'</td></tr>';}
+  return '<div class="card"><h2>'+L('Zusatzblock A55A (INPA Byte 87, GS8.60.0 / .2)','Extra block A55A (INPA byte 87, GS8.60.0 / .2)')+'</h2><ul>'+
+   '<li>'+L('<b>Was ist das?</b> Ein Adaptionsblock aus 4 Werten (plus 4 Worte Zwischenspeicher), den es bei der GS8.60.4 in dieser Form nicht gibt. Seine Bedeutung ist noch nicht geklärt [?]. Er wird hier nur als Rohwert angezeigt.','<b>What is it?</b> An adaption block of 4 values (plus 4 words of scratch memory) that has no counterpart in this form on the GS8.60.4. Its meaning is not clarified yet [?]. It is shown as raw values only.')+'</li>'+
+   '<li>'+L('Nach einer Testfahrt am GS8.60.0 waren Wert 2 = +8 und Wert 4 = −6, die anderen 0. Alle Werte sind vorzeichenbehaftete 16-Bit-Zahlen.','After a test drive on the GS8.60.0, value 2 was +8 and value 4 was −6, the others 0. All values are signed 16-bit numbers.')+'</li></ul></div>'+
+   '<div class="card"><table class="g"><tr><th></th><th>'+L('Wert','Value')+'</th><th>Hex</th><th>'+L('Zwischenspeicher','Scratch')+'</th></tr>'+rows+'</table></div>';
+}
+function rGwk(){
+  const a={unit:'‰',scale:1,dec:0,lo:-100000,hi:100000,size:2,limTxt:'—'};
+  const v=rd(curSnap(),LY.gwk,2);
+  return '<div class="card"><h2>'+L('Wandlerkupplungs-Adaption (INPA Byte 82, „GWK“)','Converter clutch adaption (INPA byte 82, "GWK")')+'</h2><ul>'+
+   '<li>'+L('<b>Was ist das?</b> Die Wandlerkupplung überbrückt den Drehmomentwandler. Das Steuergerät berechnet ihren Druck aus Kennlinien plus Öltemperaturfaktor. Die Adaption lernt dazu einen Korrekturwert für den Punkt, ab dem die Kupplung zu greifen beginnt.','<b>What is it?</b> The converter clutch bridges the torque converter. The controller calculates its pressure from curves plus an oil temperature factor. The adaption learns a correction for the point where the clutch starts to grip.')+'</li>'+
+   '<li>'+L('<b>Wie lesen?</b> Ein einziger Wert in Promille (‰), wird zur Vorsteuerung des Kupplungsdrucks addiert. 100 ‰ = 10 %. Der Gesamtwert aus Adaption und Temperaturfaktor wird im Steuergerät auf 900 … 1400 ‰ begrenzt, deshalb gibt es hier kein eigenes Limit.','<b>How to read it:</b> A single value in per mille (‰) that is added to the clutch pressure pre-control. 100 ‰ = 10 %. The total of adaption and temperature factor is limited to 900 … 1400 ‰ inside the controller, so there is no separate limit here.')+'</li>'+
+   '<li>'+L('<b>Wann lernt es?</b> Nur bei warmem Öl (75–125 °C), Antriebsmoment 40–100 Nm, geregeltem Wandlerzustand, kleiner Schlupfabweichung, ohne laufende Schaltung und im Fahrbereich D.','<b>When does it learn?</b> Only with warm oil (75–125 °C), drive torque 40–100 Nm, regulated converter state, small slip deviation, no shift in progress and in drive range D.')+'</li></ul></div>'+
+   '<div class="card"><table class="g"><tr><th></th><th>'+L('Roh (‰)','Raw (‰)')+'</th><th>'+L('in Prozent','in percent')+'</th></tr><tr><th class="r">'+L('GWK-Offset','TCC offset')+'</th>'+cell(a,LY.gwk,'',L('GWK-Offset','TCC offset'),'',{noHeat:true,noLimit:true})+'<td>'+(v===null?'–':fmt(v/10,1,true)+' %')+'</td></tr></table></div>'+markers();
+}
+function rGang(){
+  const g86=(LY===LAYOUTS.gs8600||LY===LAYOUTS.gs8602);
+  const lo=g86?-20:-10, hi=g86?20:40;
+  const a={unit:'bar',scale:0.05,dec:2,lo:lo,hi:hi,size:2,limTxt:g86?L('−20 / +20 Zähler = −1,0 / +1,0 bar','−20 / +20 counts = −1.0 / +1.0 bar'):L('−10 / +40 Zähler = −0,5 / +2,0 bar','−10 / +40 counts = −0.5 / +2.0 bar')};
+  const how=g86?L('<b>Wie lesen?</b> Zwei Werte in bar (Zähler × 0,05). Negativ = weniger Einlegedruck (Getriebe hat den Schlag als zu hart erkannt), positiv = mehr. Grenzen −1,0 … +1,0 bar. <b>Wert 1 = N→D, Wert 2 = N→R</b> (am GS8.60.0 im Fahrzeug getestet). Steht ein Wert auf der Grenze, kann die Adaption nicht weiter nachregeln.','<b>How to read it:</b> Two values in bar (counts × 0.05). Negative = less engagement pressure (the controller judged it too hard), positive = more. Limits −1.0 … +1.0 bar. <b>Value 1 = N→D, value 2 = N→R</b> (tested on a car with the GS8.60.0). A value sitting on the limit cannot be corrected any further.')
+   :L('<b>Wie lesen?</b> Zwei Werte in bar (Zähler × 0,05). Positiv = mehr Einlegedruck, negativ = weniger. Grenzen −0,5 … +2,0 bar. Die genaue Zuordnung der beiden Werte zu N→D und N→R ist im Code nicht eindeutig [V].','<b>How to read it:</b> Two values in bar (counts × 0.05). Positive = more engagement pressure, negative = less. Limits −0.5 … +2.0 bar. The exact assignment of the two values to N→D and N→R is not unambiguous in the code [V].');
+  const c1=g86?L('Wert 1 (N→D)','Value 1 (N→D)'):L('Wert 1 (N→D alt / N→R neu)','Value 1 (N→D old / N→R new)');
+  const c2=g86?L('Wert 2 (N→R)','Value 2 (N→R)'):L('Wert 2 (N→R alt / N→D neu)','Value 2 (N→R old / N→D new)');
+  return '<div class="card"><h2>'+L('Gangeinlege-Adaption (INPA Byte 86)','Gear engagement adaption (INPA byte 86)')+'</h2><ul>'+
+   '<li>'+L('<b>Was ist das?</b> Beim Einlegen von D oder R aus N (oder P) füllt das Getriebe die Kupplung mit einem Einlegedruck. Zu hart = Schlag beim Einlegen, zu weich = verzögertes Einlegen. Die Adaption trimmt diesen Druck.','<b>What is it?</b> When D or R is selected from N (or P) the transmission fills the clutch with an engagement pressure. Too hard = a bang when engaging, too soft = delayed engagement. The adaption trims this pressure.')+'</li>'+
+   '<li>'+how+'</li></ul></div>'+
+   summary(cells86(),0.05,2,'bar')+
+   '<div class="card">'+legend(a)+grid(a,[c1,c2],[L('Einlegedruck','Engagement pressure')],r=>LY.g1+2*r,r=>'',{corner:L('Wert','Value'),cellOpt:()=>({})})+'</div>'+markers();
+}
+function rRaw(){
+  const s=curSnap(); let h='<div class="card"><h2>'+L('Rohdaten','Raw data')+'</h2><div class="small">'+L('Blöcke, wie sie aus dem Steuergerät gelesen wurden (RAM, hexadezimal).','Blocks as read from the controller (RAM, hexadecimal).')+'</div>';
+  (S.cur.chunks?S.cur.chunks.map(c=>[c[0],c[1],c[2]]):BLK).slice().sort((a,b)=>a[1]-b[1]).forEach(b=>{
+    let t='';
+    for(let i=0;i<b[2];i+=16){
+      const row=[];for(let k=i;k<Math.min(i+16,b[2]);k++){const o=b[1]-BASE+k;row.push(s.known[o]?s.mem[o].toString(16).toUpperCase().padStart(2,'0'):'--');}
+      t+=ADR(b[1]+i)+'  '+row.join(' ')+'\n';
+    }
+    h+='<h3>'+b[0]+' <span class="tag">('+b[2]+' '+L('Byte','bytes')+')</span></h3><pre>'+t+'</pre>';
+  });
+  return h+'</div>';
+}
+function rHelp(){
+  return '<div class="card"><h2>'+L('Bedienung','How to use')+'</h2><ul>'+
+   '<li>'+L('<b>Ohne TunerPro:</b> Das Python-Skript <code>GS8604_Adaption_Reader</code> liest alle Blöcke direkt über ein K-Line-/FTDI-Kabel (DS2, 9600 Baud) und schreibt eine .json-Datei, die hier geöffnet wird.','<b>Without TunerPro:</b> the Python script <code>GS8604_Adaption_Reader</code> reads all blocks directly through a K-line/FTDI cable (DS2, 9600 baud) and writes a .json file that you open here.')+'</li>'+
+   '<li>'+L('<b>Log öffnen:</b> .xdl-Datei aus TunerPro, aufgezeichnet mit dem Adaptions-Logger (Blöcke RA80a … RA87d). Auch Teil-Logs (Variante „A“ oder „B“) werden angezeigt, fehlende Werte erscheinen als „–“.','<b>Open log:</b> .xdl file from TunerPro, recorded with the adaption logger (blocks RA80a … RA87d). Partial logs (variant "A" or "B") work too, missing values show as "–".')+'</li>'+
+   '<li>'+L('<b>Zeitregler:</b> Ein Log kann mehrere Messungen enthalten. Standard ist die letzte vollständige.','<b>Time slider:</b> A log can contain several readings. The default is the last complete one.')+'</li>'+
+   '<li>'+L('<b>Vergleichslog:</b> Einen älteren Stand laden, um zu sehen, was seit dem letzten Auslesen gelernt wurde. Geänderte Zellen bekommen einen blauen Rand und zeigen „vorher“.','<b>Comparison log:</b> Load an older reading to see what was learned since. Changed cells get a blue edge and show "before".')+'</li>'+
+   '<li>'+L('<b>Hex-Werte:</b> Der Schalter oben rechts zeigt zusätzlich den Rohwert in eckigen Klammern wie in INPA.','<b>Hex values:</b> The switch at the top right additionally shows the raw value in square brackets as INPA does.')+'</li>'+
+   '<li>'+L('<b>Tooltip:</b> Mauszeiger auf eine Zelle zeigt Adresse, Rohwert und Umrechnung. <b>CSV:</b> exportiert alle Zellen.','<b>Tooltip:</b> hover a cell to see address, raw value and conversion. <b>CSV:</b> exports all cells.')+'</li></ul></div>'+
+   '<div class="card"><h2>'+L('Grundregeln der Adaptionen','Basic rules of the adaptions')+'</h2><ul>'+
+   '<li>'+L('Das Getriebe lernt <b>Druckabweichungen</b> (keine Zeiten, keinen Reibwert). Die Werte liegen im batteriegepufferten RAM: Batterie ab oder Reset = alles 0.','The transmission learns <b>pressure deviations</b> (no times, no friction values). The values live in battery-backed RAM: battery disconnected or reset = everything 0.')+'</li>'+
+   '<li>'+L('Ein Lernschritt ist meist 0,1 bar (Byte 80, 84), 0,05–0,2 bar (Byte 85) bzw. bis 100 mbar (Byte 87).','One learning step is usually 0.1 bar (bytes 80, 84), 0.05–0.2 bar (byte 85) or up to 100 mbar (byte 87).')+'</li>'+
+   '<li>'+L('<b>Nach jeder Änderung am Kennfeld</b> (Druck, Zeiten) die Adaptionen zurücksetzen, sonst verfälschen alte Werte den Test.','<b>After any change to the maps</b> (pressure, times) reset the adaptions, otherwise old values distort the test.')+'</li>'+
+   '<li>'+L('Werte am Limit zeigen, dass das Grundkennfeld an dieser Stelle weit daneben liegt. Dann das Kennfeld ändern, nicht die Adaption wirken lassen.','Values at the limit show that the base map is far off at that point. Change the map rather than letting the adaption compensate.')+'</li></ul></div>'+
+   '<div class="card"><h2>'+L('Unterstützte Steuergeräte','Supported controllers')+'</h2><ul>'+
+   '<li>'+L('<b>BMW GS8.60.4 (ZF 5HP19)</b>, Software 20C0 und 22C0: Der Adaptionsbereich liegt in beiden Versionen an denselben RAM-Adressen (FFFF9A02 … FFFF9BF5), der Adaptionscode ist bis auf einen Hilfsaufruf byte-identisch (per Binärvergleich geprüft).','<b>BMW GS8.60.4 (ZF 5HP19)</b>, software 20C0 and 22C0: the adaption area sits at the same RAM addresses in both versions (FFFF9A02 … FFFF9BF5); the adaption code is byte-identical apart from one helper call (checked by binary comparison).')+'</li>'+
+   '<li>'+L('<b>Audi 5HP19/5HP24-Getriebesteuergerät</b> (z. B. 4B0927156): <b>experimentell.</b> Der Adaptionscode gehört zur selben ZF-Familie, die RAM-Blöcke liegen im Code durchgängig um +0xFE verschoben. Ob Klassen, Skalierung und Grenzen identisch sind, ist nicht am Fahrzeug bestätigt; für Audi gibt es außerdem noch keinen Logger.','<b>Audi 5HP19/5HP24 transmission controller</b> (e.g. 4B0927156): <b>experimental.</b> The adaption code belongs to the same ZF family; the RAM blocks sit consistently +0xFE higher in the code. Whether classes, scaling and limits are identical is not confirmed on a car; there is also no logger for Audi yet.')+'</li></ul></div>'+
+   '<div class="card"><h2>'+L('Unsicherheiten','Uncertainties')+'</h2><ul>'+
+   '<li>'+L('Zeilen-/Spaltenzuordnung von Byte 81 (Flare) und die Bedeutung der Klassen NG1…NG5 bei Byte 87 sind aus dem Code abgeleitet, nicht am Fahrzeug bestätigt.','Row/column assignment of byte 81 (flare) and the meaning of the classes NG1…NG5 of byte 87 are derived from code, not confirmed on a car.')+'</li>'+
+   '<li>'+L('Die Vorzeichen-Deutung bei Byte 84 und 85 („positiv = mehr Druck“) ist abgeleitet [V].','The sign interpretation of bytes 84 and 85 ("positive = more pressure") is derived [V].')+'</li></ul></div>';
+}
+
+/* ================= UI ================= */
+function goTab(t){S.tab=t;buildNav();render();window.scrollTo(0,0);}
+function tabsNow(){return X.TABS.filter(t=>!((t[0]==='a82'&&!LY.has82)||(t[0]==='a86'&&!LY.has86)||(t[0]==='a87'&&!LY.has87))).map(t=>(t[0]==='a87'&&LY.a55)?[t[0],'Byte 87 · '+L('Zusatzblock A55A','Extra block A55A')]:t);}
+function buildNav(){document.getElementById('nav').innerHTML=tabsNow().map(t=>'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="goTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');}
+function texts(){
+  document.documentElement.lang=LANG;
+  document.title=L('GS860x Adaptions-Viewer v1.7 · @Daniel_F.','GS860x Adaption Viewer v1.7 · @Daniel_F.');
+  document.getElementById('ttl').textContent=L('GS860x Adaptions-Viewer','GS860x Adaption Viewer');
+  document.getElementById('sub').textContent='v1.7 · '+L('BMW GS8.60.x · ZF 5HP18 / 5HP19 / 5HP24','BMW GS8.60.x · ZF 5HP18 / 5HP19 / 5HP24');
+  document.getElementById('lblprof').textContent=L('Steuergerät:','Controller:');
+  const pf=document.getElementById('prof');pf.innerHTML='<option value="bmw">BMW GS8.60.4 · 5HP19 · 20C0 / 22C0</option><option value="gs8602">BMW GS8.60.2 · 5HP24 · '+L('experimentell','experimental')+'</option><option value="gs8600">BMW GS8.60.0 · 5HP18 · '+L('am Fahrzeug getestet','tested on a car')+'</option><option value="audi">Audi 5HP TCU · '+L('experimentell','experimental')+'</option>';pf.value=PROF;
+  document.getElementById('lblhex').textContent=L('Hex-Werte wie in INPA zeigen','Show hex values like INPA');
+  document.getElementById('b1').textContent=L('Datei öffnen (.xdl / .json)','Open file (.xdl / .json)');
+  document.getElementById('h1').textContent=L('Log aus TunerPro (.xdl) oder Ergebnis des Adaption-Readers (.json). Auch per Drag & Drop.','Log from TunerPro (.xdl) or output of the adaption reader (.json). Drag & drop works too.');
+  if(!S.cur)document.getElementById('f1').textContent=L('noch keine Datei','no file yet');
+  document.getElementById('b2').textContent=L('Vergleichslog öffnen','Open comparison log');
+  document.getElementById('b2x').textContent=L('entfernen','remove');
+  if(!S.ref)document.getElementById('f2').textContent=L('optional: älterer Stand','optional: older reading');
+  document.getElementById('h2').textContent=L('Zeigt Änderungen gegenüber dem Vergleich.','Shows changes compared with the older reading.');
+  document.getElementById('h3').textContent=L('Messung im Log wählen (Standard: letzte).','Choose reading in the log (default: last).');
+  document.getElementById('csv').textContent=L('CSV exportieren','Export CSV');
+  document.getElementById('drop').textContent=L('XDL-Datei hier loslassen','Drop the XDL file here');
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  if(S.cur){document.getElementById('f1').textContent=S.curName+' ('+S.cur.snaps.length+' '+L('Messungen','readings')+')';updSl();}
+  if(S.ref)document.getElementById('f2').textContent=S.refName;
+}
+function setLang(l){LANG=l;try{if(!FL)localStorage.setItem('adaptViewerLang',l);}catch(e){} build();texts();buildNav();render();(function(){var e=document.getElementById('sigr');if(e)e.textContent=L('Nur lesen und löschen der Adaptionen · Nutzung auf eigene Verantwortung · keine Gewähr','Read and delete adaptions only · use at your own risk · no warranty');})();}
+function applyParsed(p,name,slot){
+  if(slot===1){const pk=(p.profile==='gs8600'||p.profile==='gs8602')?p.profile:(PROF==='audi'?'audi':'bmw'); setProf(pk); const sel=document.getElementById('prof'); if(sel)sel.value=pk;}
+  if(slot===1){S.cur=p;S.curName=name;S.idx=p.snaps.length-1;
+    const sl=document.getElementById('slider');sl.max=p.snaps.length-1;sl.value=S.idx;document.getElementById('sl').style.display=p.snaps.length>1?'':'none';document.getElementById('csv').style.display='';}
+  else{S.ref=p;S.refName=name;document.getElementById('b2x').style.display='';}
+  if(S.tab==='help')S.tab='ov';
+  texts();buildNav();render();
+}
+function loadFile(file,slot){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const u8=new Uint8Array(r.result); let k=0; while(k<u8.length&&(u8[k]===32||u8[k]===10||u8[k]===13||u8[k]===9||u8[k]===0xEF||u8[k]===0xBB||u8[k]===0xBF))k++;
+      const p=(u8[k]===0x7B)?parseJson(new TextDecoder('utf-8').decode(u8)):parseXdl(r.result);
+      applyParsed(p,file.name,slot);
+    }catch(e){alert(L('Fehler: ','Error: ')+e.message);}
+  };
+  r.readAsArrayBuffer(file);
+}
+function updSl(){if(!S.cur)return;const t=curSnap();document.getElementById('sltxt').textContent=L('Messung ','Reading ')+(S.idx+1)+'/'+S.cur.snaps.length+' · '+fmt((t.t-S.cur.t0)/1000,1)+' s';}
+function exportCsv(){
+  const rows=[[L('Adaption','Adaption'),L('Zelle','Cell'),L('Adresse','Address'),L('Rohwert','Raw value'),L('Wert','Value'),L('Einheit','Unit')]];
+  const s=curSnap();
+  const add=(n,lab,addr,size,sc,u,dec)=>{const v=rd(s,addr,size);rows.push([n,lab,ADR(addr),v===null?'':v,v===null?'':fmt(v*sc,dec,false),u]);};
+  for(let k=0;k<11;k++)for(let n=0;n<5;n++)add('Byte 80',X.SH[k]+' / '+X.NT5[n],LY.sd+k*5+n,1,0.05,'bar',2);
+  if(LY.fln===22){for(let k=0;k<11;k++)for(let n=0;n<2;n++)add('Byte 81 Flare',X.FK[k]+' / '+X.FN[n],LY.fl+2*(k*2+n),2,1,'rpm',0);}else{for(let k=0;k<10;k++)add('Flare',String(k+1),LY.fl+2*k,2,1,'rpm',0);}
+  if(LY.has82)add('Byte 82','TCC / GWK',LY.gwk,2,1,'permille',0);
+  for(let k=0;k<4;k++)for(let n=0;n<4;n++)add('Byte 84',X.FUE[k]+' / '+X.FNT[n],LY.fu+2*(k*4+n),2,0.05,'bar',2);
+  for(let g=0;g<2;g++)for(let m=0;m<10;m++)for(let c=0;c<3;c++)add('Byte 85 GLÜ',X.GS[g]+' / '+X.MT[m]+' / '+X.CG[c],LY.glu+g*30+m*3+c,1,0.05,'bar',2);
+  if(LY.has86){add('Byte 86','1',LY.g1,2,0.05,'bar',2);add('Byte 86','2',LY.g2,2,0.05,'bar',2);}
+  if(LY.a55)for(let i=0;i<4;i++)add('Byte 87 A55A',String(i+1),LY.a55+2*i,2,1,'',0);
+  (LY.has87&&!LY.a55?[[L('abschaltend','releasing'),LY.sra],[L('zuschaltend','engaging'),LY.srz]]:[]).forEach(x=>{for(let sI=0;sI<4;sI++)for(let n=0;n<5;n++)add('Byte 87 '+x[0],X.SR[sI]+' / NG'+(n+1),x[1]+2*(sI*5+n),2,1,'mbar',0);});
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='5HP19_adaptions.csv';a.click();
+}
+document.getElementById('b1').onclick=()=>document.getElementById('in1').click();
+document.getElementById('b2').onclick=()=>document.getElementById('in2').click();
+document.getElementById('b2x').onclick=()=>{S.ref=null;document.getElementById('f2').textContent=L('optional: älterer Stand','optional: older reading');document.getElementById('b2x').style.display='none';render();};
+document.getElementById('in1').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0],1);e.target.value='';};
+document.getElementById('in2').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0],2);e.target.value='';};
+document.getElementById('slider').oninput=e=>{S.idx=+e.target.value;updSl();render();};
+document.getElementById('csv').onclick=exportCsv;
+document.getElementById('hexc').onchange=e=>{S.hex=e.target.checked;render();};
+document.getElementById('prof').onchange=e=>{setProf(e.target.value);buildNav();render();};
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+const dz=document.getElementById('drop');
+window.addEventListener('dragover',e=>{e.preventDefault();dz.style.display='flex';});
+window.addEventListener('dragleave',e=>{if(e.target===dz)dz.style.display='none';});
+window.addEventListener('drop',e=>{e.preventDefault();dz.style.display='none';if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0],1);});
+build();texts();buildNav();render();(function(){var e=document.getElementById('sigr');if(e)e.textContent=L('Nur lesen und löschen der Adaptionen · Nutzung auf eigene Verantwortung · keine Gewähr','Read and delete adaptions only · use at your own risk · no warranty');})();
+try{const pre=document.getElementById('preload').textContent.trim(); if(pre){const p=parseJson(pre); applyParsed(p,p.time?('Auslesung '+p.time.replace('T',' ')):'Auslesung',1);}}catch(e){alert(L('Fehler: ','Error: ')+e.message);}
+</script>
+<footer class="sig"><span><b>GS860x Adaption Tool</b> · © @Daniel_F. · v1.7 · PolyForm Noncommercial 1.0.0</span><span id="sigr"></span></footer>
+</body>
+</html>
